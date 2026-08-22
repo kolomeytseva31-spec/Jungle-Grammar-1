@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>🌴 Грамматические Джунгли 🌴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: 
+      radial-gradient(ellipse at top, rgba(34, 139, 34, 0.3), transparent 50%),
+      radial-gradient(ellipse at bottom, rgba(0, 100, 0, 0.4), transparent 60%),
+      linear-gradient(135deg, #1a4d1a 0%, #0d2b0d 50%, #001a00 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(34, 139, 34, 0.1) 80px, rgba(34, 139, 34, 0.1) 82px),
+      repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(0, 100, 0, 0.08) 100px, rgba(0, 100, 0, 0.08) 102px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .game-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.5em;
+    color: #ffd700;
+    text-shadow: 
+      0 0 10px #7cfc00,
+      0 0 20px #32cd32,
+      0 0 30px #228b22,
+      2px 2px 4px rgba(0, 0, 0, 0.8);
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+    font-style: italic;
+  }
+
+  .game-info {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .info-box {
+    background: linear-gradient(135deg, rgba(34, 139, 34, 0.8), rgba(0, 100, 0, 0.9));
+    border: 3px solid #7cfc00;
+    border-radius: 15px;
+    padding: 15px 25px;
+    color: #fff;
+    font-size: 1.2em;
+    box-shadow: 
+      0 0 20px rgba(124, 252, 0, 0.5),
+      inset 0 0 15px rgba(124, 252, 0, 0.2);
+    text-shadow: 0 0 10px #7cfc00;
+  }
+
+  .game-area {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    background: rgba(0, 50, 0, 0.6);
+    padding: 20px;
+    border-radius: 20px;
+    border: 4px solid #7cfc00;
+    box-shadow: 
+      0 0 40px rgba(124, 252, 0, 0.4),
+      inset 0 0 30px rgba(0, 100, 0, 0.5);
+    max-width: 600px;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #2d5a2d, #1a3a1a);
+    border: 2px solid #7cfc00;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #fff;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-shadow: 0 0 10px rgba(124, 252, 0, 0.8);
+    min-width: 80px;
+    min-height: 80px;
+  }
+
+  .cell:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #7cfc00;
+  }
+
+  .cell.finish {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    border-color: #ffd700;
+    animation: finishGlow 1.5s infinite;
+  }
+
+  @keyframes finishGlow {
+    0%, 100% { box-shadow: 0 0 15px #ffd700; }
+    50% { box-shadow: 0 0 35px #ffd700, 0 0 50px #ff8c00; }
+  }
+
+  .player-token {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, #ff69b4, #ff1493);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 
+      0 0 20px #ff69b4,
+      0 0 40px #ff1493;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 10;
+  }
+
+  .dice-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .dice {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #fff, #f0f0f0);
+    border: 4px solid #333;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4em;
+    font-weight: bold;
+    color: #333;
+    box-shadow: 
+      0 8px 20px rgba(0, 0, 0, 0.5),
+      inset 0 2px 10px rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+    user-select: none;
+  }
+
+  .dice:hover:not(.rolling) {
+    transform: scale(1.05);
+  }
+
+  .dice.rolling {
+    animation: diceRoll 0.6s ease-out;
+  }
+
+  @keyframes diceRoll {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(0.9); }
+    75% { transform: rotate(270deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  .roll-btn {
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #7cfc00, #32cd32);
+    border: 3px solid #fff;
+    border-radius: 25px;
+    color: #fff;
+    font-size: 1.3em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 
+      0 0 20px rgba(124, 252, 0, 0.6),
+      0 5px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    font-family: 'Georgia', serif;
+    letter-spacing: 2px;
+  }
+
+  .roll-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 
+      0 0 30px rgba(124, 252, 0, 0.8),
+      0 8px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .roll-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal.show {
+    display: flex;
+    animation: modalFadeIn 0.3s;
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: linear-gradient(135deg, #2d5a2d, #1a3a1a);
+    border: 4px solid #7cfc00;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 
+      0 0 50px rgba(124, 252, 0, 0.6),
+      0 20px 60px rgba(0, 0, 0, 0.8);
+    animation: modalSlideIn 0.4s;
+  }
+
+  @keyframes modalSlideIn {
+    from { transform: translateY(-50px) scale(0.9); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .modal-title {
+    font-size: 2em;
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 15px #7cfc00;
+  }
+
+  .question-text {
+    font-size: 1.4em;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 30px;
+    line-height: 1.6;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+    border: 2px solid #7cfc00;
+  }
+
+  .step-indicator {
+    text-align: center;
+    color: #7cfc00;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px #7cfc00;
+  }
+
+  .tense-buttons, .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .tense-btn, .answer-btn {
+    padding: 15px 25px;
+    background: linear-gradient(135deg, rgba(124, 252, 0, 0.2), rgba(50, 205, 50, 0.3));
+    border: 2px solid #7cfc00;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Georgia', serif;
+    text-align: left;
+  }
+
+  .tense-btn:hover, .answer-btn:hover {
+    background: linear-gradient(135deg, rgba(124, 252, 0, 0.4), rgba(50, 205, 50, 0.5));
+    transform: translateX(10px);
+    box-shadow: 0 0 20px rgba(124, 252, 0, 0.5);
+  }
+
+  .tense-btn.correct, .answer-btn.correct {
+    background: linear-gradient(135deg, #7cfc00, #32cd32);
+    border-color: #fff;
+    animation: correctPulse 0.5s;
+  }
+
+  .tense-btn.wrong, .answer-btn.wrong {
+    background: linear-gradient(135deg, #ff4500, #8b0000);
+    border-color: #ff6347;
+    animation: wrongShake 0.5s;
+  }
+
+  @keyframes correctPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 1.3em;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 15px;
+    font-weight: bold;
+  }
+
+  .feedback.success {
+    color: #7cfc00;
+    background: rgba(124, 252, 0, 0.2);
+    border: 2px solid #7cfc00;
+    text-shadow: 0 0 10px #7cfc00;
+  }
+
+  .feedback.fail {
+    color: #ff4500;
+    background: rgba(255, 69, 0, 0.2);
+    border: 2px solid #ff4500;
+    text-shadow: 0 0 10px #ff4500;
+  }
+
+  .end-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 30px;
+  }
+
+  .end-screen.show {
+    display: flex;
+    animation: modalFadeIn 0.5s;
+  }
+
+  .end-screen h2 {
+    font-size: 3em;
+    color: #ffd700;
+    text-shadow: 0 0 30px #7cfc00, 0 0 60px #32cd32;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .end-screen .trophy {
+    font-size: 5em;
+    margin-bottom: 20px;
+    animation: trophyBounce 1s infinite;
+  }
+
+  @keyframes trophyBounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  .end-screen p {
+    font-size: 1.5em;
+    color: #fff;
+    margin-bottom: 15px;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(124, 252, 0, 0.5);
+  }
+
+  .restart-btn {
+    margin-top: 30px;
+    padding: 20px 50px;
+    background: linear-gradient(135deg, #7cfc00, #32cd32);
+    border: 3px solid #fff;
+    border-radius: 30px;
+    color: #fff;
+    font-size: 1.5em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(124, 252, 0, 0.6);
+    transition: all 0.3s;
+    font-family: 'Georgia', serif;
+    letter-spacing: 2px;
+  }
+
+  .restart-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 50px rgba(124, 252, 0, 0.8);
+  }
+
+  @media (max-width: 768px) {
+    h1 { font-size: 1.8em; }
+    .board { grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 10px; }
+    .cell { min-width: 60px; min-height: 60px; font-size: 1.2em; }
+    .player-token { width: 30px; height: 30px; font-size: 1em; }
+    .dice { width: 100px; height: 100px; font-size: 3em; }
+    .game-area { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🌴 Грамматические Джунгли 🌴</h1>
+
+  <div class="game-info">
+    <div class="info-box">🎯 Клетка: <span id="currentCell">0</span>/25</div>
+    <div class="info-box">⭐ Очки: <span id="score">0</span></div>
+    <div class="info-box">❤️ Жизни: <span id="lives">♥♥♥</span></div>
+  </div>
+
+  <div class="game-area">
+    <div class="board" id="board"></div>
+
+    <div class="dice-area">
+      <div class="dice" id="dice">🎲</div>
+      <button class="roll-btn" id="rollBtn" onclick="rollDice()">🎲 БРОСИТЬ КУБИК</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="questionModal">
+  <div class="modal-content">
+    <div class="modal-title">⚠️ ЛОВУШКА! ⚠️</div>
+    <div class="step-indicator" id="stepIndicator">Шаг 1: Выбери время</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="tense-buttons" id="tenseContainer"></div>
+    <div class="answers" id="answersContainer" style="display:none;"></div>
+    <div class="feedback" id="feedback" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="end-screen" id="endScreen">
+  <div class="trophy" id="endTrophy">🏆</div>
+  <h2 id="endTitle">Поздравляем!</h2>
+  <p id="endMessage">Ты прошёл джунгли!</p>
+  <p>Твой счёт: <span id="finalScore">0</span></p>
+  <button class="restart-btn" onclick="restartGame()">🔄 Играть снова</button>
+</div>
+
+<script>
+  const questions = [
+    { question: "Tom usually ___ football after school.", tense: "Present Simple", answers: ["play", "plays", "playing"], correct: 1, explanation: "Tom plays (Present Simple, 3-е лицо ед.ч.)" },
+    { question: "My mother ___ in a hospital.", tense: "Present Simple", answers: ["work", "works", "working"], correct: 1, explanation: "My mother works (Present Simple, 3-е лицо ед.ч.)" },
+    { question: "We ___ to school every day.", tense: "Present Simple", answers: ["go", "goes", "going"], correct: 0, explanation: "We go (Present Simple, 1-е лицо мн.ч.)" },
+    { question: "The sun ___ in the east.", tense: "Present Simple", answers: ["rise", "rises", "rising"], correct: 1, explanation: "The sun rises (факт, Present Simple)" },
+    { question: "She ___ coffee.", tense: "Present Simple", answers: ["don't like", "doesn't like", "isn't liking"], correct: 1, explanation: "She doesn't like (отрицание, 3-е лицо ед.ч.)" },
+    { question: "___ you speak English?", tense: "Present Simple", answers: ["Do", "Does", "Are"], correct: 0, explanation: "Do you speak (вопрос, 2-е лицо)" },
+    { question: "My friends ___ computer games.", tense: "Present Simple", answers: ["play", "plays", "are playing"], correct: 0, explanation: "My friends play (Present Simple, мн.ч.)" },
+    { question: "He ___ TV in the evening.", tense: "Present Simple", answers: ["watch", "watches", "watching"], correct: 1, explanation: "He watches (Present Simple, 3-е лицо ед.ч.)" },
+    { question: "The cat ___ on the sofa.", tense: "Present Simple", answers: ["sleep", "sleeps", "sleeping"], correct: 1, explanation: "The cat sleeps (Present Simple, 3-е лицо ед.ч.)" },
+    { question: "They ___ English on Mondays.", tense: "Present Simple", answers: ["study", "studies", "are studying"], correct: 0, explanation: "They study (Present Simple, мн.ч.)" },
+    { question: "Look! It ___ now.", tense: "Present Continuous", answers: ["rains", "is raining", "rain"], correct: 1, explanation: "It is raining (действие происходит сейчас)" },
+    { question: "I ___ a book at the moment.", tense: "Present Continuous", answers: ["read", "reads", "am reading"], correct: 2, explanation: "I am reading (действие в процессе)" },
+    { question: "The children ___ in the garden now.", tense: "Present Continuous", answers: ["play", "are playing", "plays"], correct: 1, explanation: "The children are playing (действие сейчас)" },
+    { question: "She ___ dinner now.", tense: "Present Continuous", answers: ["cooks", "cook", "is cooking"], correct: 2, explanation: "She is cooking (действие в данный момент)" },
+    { question: "We ___ TV right now.", tense: "Present Continuous", answers: ["watch", "are watching", "watches"], correct: 1, explanation: "We are watching (действие в процессе)" },
+    { question: "Listen! He ___ beautifully.", tense: "Present Continuous", answers: ["sings", "sing", "is singing"], correct: 2, explanation: "He is singing (действие в данный момент)" },
+    { question: "They ___ in the pool now.", tense: "Present Continuous", answers: ["swim", "are swimming", "swims"], correct: 1, explanation: "They are swimming (действие сейчас)" },
+    { question: "My dad ___ the car at the moment.", tense: "Present Continuous", answers: ["washes", "wash", "is washing"], correct: 2, explanation: "My dad is washing (действие в процессе)" },
+    { question: "The dog ___ in the park now.", tense: "Present Continuous", answers: ["run", "runs", "is running"], correct: 2, explanation: "The dog is running (действие сейчас)" },
+    { question: "You ___ a nice dress today.", tense: "Present Continuous", answers: ["wear", "wears", "are wearing"], correct: 2, explanation: "You are wearing (действие в данный момент)" },
+    { question: "Yesterday I ___ to the cinema.", tense: "Past Simple", answers: ["go", "went", "goes"], correct: 1, explanation: "I went (Past Simple, неправильный глагол)" },
+    { question: "She ___ her grandmother last week.", tense: "Past Simple", answers: ["visit", "visits", "visited"], correct: 2, explanation: "She visited (Past Simple, правильн. глагол)" },
+    { question: "They ___ football last Saturday.", tense: "Past Simple", answers: ["play", "played", "plays"], correct: 1, explanation: "They played (Past Simple, правильн. глагол)" },
+    { question: "We ___ a great time yesterday.", tense: "Past Simple", answers: ["have", "has", "had"], correct: 2, explanation: "We had (Past Simple, неправильный глагол)" },
+    { question: "He ___ his homework yesterday.", tense: "Past Simple", answers: ["didn't do", "doesn't do", "don't do"], correct: 0, explanation: "He didn't do (отрицание в Past Simple)" },
+    { question: "___ you see that film last night?", tense: "Past Simple", answers: ["Do", "Does", "Did"], correct: 2, explanation: "Did you see (вопрос в Past Simple)" },
+    { question: "My family ___ to London last summer.", tense: "Past Simple", answers: ["travel", "travels", "travelled"], correct: 2, explanation: "My family travelled (Past Simple, правильн. глагол)" },
+    { question: "The cat ___ a mouse yesterday.", tense: "Past Simple", answers: ["catch", "catches", "caught"], correct: 2, explanation: "The cat caught (Past Simple, неправильный глагол)" },
+    { question: "I ___ very tired last night.", tense: "Past Simple", answers: ["am", "is", "was"], correct: 2, explanation: "I was (Past Simple, глагол to be)" },
+    { question: "She ___ a new dress last week.", tense: "Past Simple", answers: ["buy", "buys", "bought"], correct: 2, explanation: "She bought (Past Simple, неправильный глагол)" }
+  ];
+
+  let playerPosition = 0;
+  let score = 0;
+  let lives = 3;
+  let currentQuestion = null;
+  let selectedTense = null;
+  let diceValue = 0;
+  let isRolling = false;
+  let usedQuestions = [];
+
+  const board = document.getElementById('board');
+  const dice = document.getElementById('dice');
+  const rollBtn = document.getElementById('rollBtn');
+  const currentCellEl = document.getElementById('currentCell');
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('lives');
+  const questionModal = document.getElementById('questionModal');
+  const questionText = document.getElementById('questionText');
+  const tenseContainer = document.getElementById('tenseContainer');
+  const answersContainer = document.getElementById('answersContainer');
+  const feedback = document.getElementById('feedback');
+  const stepIndicator = document.getElementById('stepIndicator');
+  const endScreen = document.getElementById('endScreen');
+  const endTitle = document.getElementById('endTitle');
+  const endMessage = document.getElementById('endMessage');
+  const finalScore = document.getElementById('finalScore');
+  const endTrophy = document.getElementById('endTrophy');
+
+  function createBoard() {
+    board.innerHTML = '';
+    for (let i = 0; i <= 25; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = 'cell-' + i;
+      cell.textContent = i === 0 ? '🏁' : i === 25 ? '🏆' : i;
+      if (i === 25) cell.classList.add('finish');
+      
+      if (i === 0) {
+        const token = document.createElement('div');
+        token.className = 'player-token';
+        token.id = 'playerToken';
+        token.textContent = '🐵';
+        cell.appendChild(token);
+      }
+      
+      board.appendChild(cell);
+    }
+  }
+
+  function updateUI() {
+    currentCellEl.textContent = playerPosition;
+    scoreEl.textContent = score;
+    livesEl.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
+  }
+
+  function movePlayer(newPosition) {
+    const token = document.getElementById('playerToken');
+    const oldCell = document.getElementById('cell-' + playerPosition);
+    
+    // Безопасное удаление токена из старой клетки
+    if (oldCell && token && token.parentNode === oldCell) {
+      oldCell.removeChild(token);
+    }
+    
+    playerPosition = Math.max(0, Math.min(25, newPosition));
+    const newCell = document.getElementById('cell-' + playerPosition);
+    
+    if (newCell && token) {
+      newCell.appendChild(token);
+    }
+    
+    updateUI();
+  }
+
+  function rollDice() {
+    if (isRolling || playerPosition >= 25) return;
+    
+    isRolling = true;
+    rollBtn.disabled = true;
+    dice.classList.add('rolling');
+    
+    let rollCount = 0;
+    const rollInterval = setInterval(() => {
+      diceValue = Math.floor(Math.random() * 6) + 1;
+      dice.textContent = diceValue;
+      rollCount++;
+      
+      if (rollCount >= 10) {
+        clearInterval(rollInterval);
+        dice.classList.remove('rolling');
+        dice.textContent = diceValue;
+        
+        setTimeout(() => {
+          showQuestion();
+        }, 500);
+      }
+    }, 80);
+  }
+
+  function showQuestion() {
+    if (usedQuestions.length >= questions.length) {
+      usedQuestions = [];
+    }
+    
+    let availableQuestions = questions.filter((_, index) => !usedQuestions.includes(index));
+    let randomIndex = Math.floor(Math.random() * availableQuestions.length);
+    let questionIndex = questions.indexOf(availableQuestions[randomIndex]);
+    usedQuestions.push(questionIndex);
+    
+    currentQuestion = questions[questionIndex];
+    selectedTense = null;
+    
+    questionText.textContent = currentQuestion.question;
+    stepIndicator.textContent = 'Шаг 1: Выбери время';
+    feedback.style.display = 'none';
+    answersContainer.style.display = 'none';
+    tenseContainer.style.display = 'flex';
+    
+    tenseContainer.innerHTML = '';
+    ['Present Simple', 'Present Continuous', 'Past Simple'].forEach(tense => {
+      const btn = document.createElement('button');
+      btn.className = 'tense-btn';
+      btn.textContent = tense;
+      btn.onclick = () => selectTense(tense, btn);
+      tenseContainer.appendChild(btn);
+    });
+    
+    questionModal.classList.add('show');
+  }
+
+  function selectTense(tense, btn) {
+    if (selectedTense) return;
+    selectedTense = tense;
+    
+    const allTenseBtns = tenseContainer.querySelectorAll('.tense-btn');
+    allTenseBtns.forEach(b => b.style.pointerEvents = 'none');
+    
+    if (tense === currentQuestion.tense) {
+      btn.classList.add('correct');
+      setTimeout(() => {
+        showAnswers();
+      }, 800);
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(() => {
+        handleWrongAnswer('Неверное время! Правильный ответ: ' + currentQuestion.tense);
+      }, 1000);
+    }
+  }
+
+  function showAnswers() {
+    stepIndicator.textContent = 'Шаг 2: Выбери правильную форму';
+    tenseContainer.style.display = 'none';
+    answersContainer.style.display = 'flex';
+    answersContainer.innerHTML = '';
+    
+    currentQuestion.answers.forEach((answer, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = answer;
+      btn.onclick = () => selectAnswer(answer, index, btn);
+      answersContainer.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(answer, index, btn) {
+    const allAnswerBtns = answersContainer.querySelectorAll('.answer-btn');
+    allAnswerBtns.forEach(b => b.style.pointerEvents = 'none');
+    
+    if (index === currentQuestion.correct) {
+      btn.classList.add('correct');
+      setTimeout(() => {
+        handleCorrectAnswer();
+      }, 800);
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(() => {
+        handleWrongAnswer('Неверная форма! Правильный ответ: ' + currentQuestion.answers[currentQuestion.correct]);
+      }, 1000);
+    }
+  }
+
+  function handleCorrectAnswer() {
+    score += 10;
+    feedback.innerHTML = '✨ Верно! +' + diceValue + ' шаг(а/ов) ✨<br>' + currentQuestion.explanation;
+    feedback.className = 'feedback success';
+    feedback.style.display = 'block';
+    
+    setTimeout(() => {
+      questionModal.classList.remove('show');
+      movePlayer(playerPosition + diceValue);
+      
+      if (playerPosition >= 25) {
+        setTimeout(() => showEndScreen(true), 500);
+      } else {
+        isRolling = false;
+        rollBtn.disabled = false;
+      }
+    }, 2000);
+  }
+
+  function handleWrongAnswer(message) {
+    lives--;
+    feedback.innerHTML = '💥 Ошибка! -1 шаг назад 💥<br>' + message;
+    feedback.className = 'feedback fail';
+    feedback.style.display = 'block';
+    
+    updateUI();
+    
+    setTimeout(() => {
+      questionModal.classList.remove('show');
+      movePlayer(playerPosition - 1);
+      
+      if (lives <= 0) {
+        setTimeout(() => showEndScreen(false), 500);
+      } else {
+        isRolling = false;
+        rollBtn.disabled = false;
+      }
+    }, 2500);
+  }
+
+  function showEndScreen(won) {
+    finalScore.textContent = score;
+    
+    if (won) {
+      endTrophy.textContent = '🏆';
+      endTitle.textContent = 'Поздравляем!';
+      endMessage.textContent = 'Ты прошёл грамматические джунгли!';
+    } else {
+      endTrophy.textContent = '💔';
+      endTitle.textContent = 'Игра окончена';
+      endMessage.textContent = 'Не переживай, попробуй еще раз — ты когда-то не мог даже ходить, а теперь умеешь бегать!';
+    }
+    
+    endScreen.classList.add('show');
+  }
+
+  function restartGame() {
+    playerPosition = 0;
+    score = 0;
+    lives = 3;
+    usedQuestions = [];
+    isRolling = false;
+    
+    endScreen.classList.remove('show');
+    dice.textContent = '🎲';
+    createBoard();
+    updateUI();
+    rollBtn.disabled = false;
+  }
+
+  createBoard();
+  updateUI();
+</script>
+
+</body>
+</html>
